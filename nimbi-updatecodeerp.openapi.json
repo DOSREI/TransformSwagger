@@ -1,0 +1,59 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Nimbi PurchaseOrder (UpdateCodeERP)",
+    "version": "1.0.0",
+    "description": "Contrato derivado da colecao BM Varejo (request 2.3.1). Swagger oficial /API/rest/PurchaseOrder nao fornecido: contrato nao verificado."
+  },
+  "servers": [{ "url": "https://api01-qa.nimbi.net.br/API/rest/PurchaseOrder" }],
+  "paths": {
+    "/v1/UpdateCodeERP/{PurchaseOrderId}/{CodeERP}": {
+      "put": {
+        "tags": ["Pedido de Compra ERP"],
+        "summary": "Atualizar codigo e linhas ERP do pedido",
+        "parameters": [
+          { "name": "PurchaseOrderId", "in": "path", "required": true, "schema": { "type": "integer" } },
+          { "name": "CodeERP", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "ERPCreatedDate", "in": "header", "required": false, "schema": { "type": "string" }, "description": "Data de criacao no ERP, formato AAAA-MM-DD" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ERPItem": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "ItemId": { "type": "integer" },
+                        "LineERP": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
