@@ -1,0 +1,198 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Protheus REST Compras Nimbi (TNU)",
+    "version": "1.0.0",
+    "description": "Contrato exposto pelo Protheus (TNU) e consumido pelo iPaaS. Derivado da colecao BM Varejo, requests 1.1.1, 1.1.2, 2.2.1, 2.2.2, 2.2.3. URL base pendente (P-03)."
+  },
+  "servers": [{ "url": "https://protheus.exemplo.invalid" }],
+  "paths": {
+    "/nimbi/v1/requisitions": {
+      "get": {
+        "tags": ["Solicitacao de Compras"],
+        "summary": "Listar SCs pendentes",
+        "parameters": [
+          { "name": "status", "in": "query", "schema": { "type": "string" }, "description": "PENDING" },
+          { "name": "branch", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "metadata": { "type": "object", "properties": { "totalRows": { "type": "integer" }, "offset": { "type": "integer" }, "limit": { "type": "integer" } } },
+                    "requisitions": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "control": {
+                            "type": "object",
+                            "properties": {
+                              "operation": { "type": "string" },
+                              "branch": { "type": "string" },
+                              "scNumber": { "type": "string" },
+                              "companyTaxNumber": { "type": "string" },
+                              "companyCountryCode": { "type": "string" },
+                              "nimbiRequisitionId": { "type": "integer" }
+                            }
+                          },
+                          "requisition": { "type": "object", "properties": { "codeERP": { "type": "string" }, "title": { "type": "string" }, "requestPriorityId": { "type": "integer" }, "isAddressByRequest": { "type": "boolean" }, "createdBy": { "type": "string" }, "documentFormCode": { "type": "string" }, "companyCurrencyISO": { "type": "string" }, "filialCode": { "type": "string" } } },
+                          "itemsCataloged": { "type": "array", "items": { "type": "object", "properties": { "code": { "type": "string" }, "quantity": { "type": "number" }, "unitPrice": { "type": "number" }, "lineERP": { "type": "string" }, "needDate": { "type": "string" }, "nimbiItemId": { "type": "integer" } } } },
+                          "itemsUncataloged": { "type": "array", "items": { "type": "object", "properties": { "code": { "type": "string" }, "lineERP": { "type": "string" } } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/nimbi/v1/requisitions/status": {
+      "put": {
+        "tags": ["Solicitacao de Compras"],
+        "summary": "Retornar status da SC",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "codeERP": { "type": "string" },
+                  "nimbiRequisitionId": { "type": "string" },
+                  "status": { "type": "string" },
+                  "message": { "type": "string" },
+                  "items": { "type": "array", "items": { "type": "object", "properties": { "lineERP": { "type": "string" }, "nimbiItemId": { "type": "string" }, "status": { "type": "string" }, "message": { "type": "string" } } } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": { "application/json": { "schema": { "type": "object", "properties": { "success": { "type": "boolean" }, "message": { "type": "string" } } } } }
+          }
+        }
+      }
+    },
+    "/nimbi/v1/purchaseorders": {
+      "post": {
+        "tags": ["Pedido de Compras"],
+        "summary": "Incluir pedido (MATA120)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "control": { "type": "object", "properties": { "operation": { "type": "string" }, "nimbiPurchaseOrderId": { "type": "integer" }, "orderStatusId": { "type": "integer" } } },
+                  "purchaseOrder": { "type": "object", "properties": { "id": { "type": "integer" }, "title": { "type": "string" }, "filialCode": { "type": "string" }, "buyerTaxNumber": { "type": "string" }, "supplierCompanyTaxNumber": { "type": "string" }, "paymentTypeCode": { "type": "string" }, "incotermCode": { "type": "string" }, "costOfFreight": { "type": "number" }, "companyCurrencyISO": { "type": "string" }, "createdBy": { "type": "string" }, "createdDate": { "type": "string" }, "codeERP": { "type": "string" } } },
+                  "items": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "lineERP": { "type": "string" }, "code": { "type": "string" }, "quantity": { "type": "number" }, "unitPrice": { "type": "number" }, "totalPrice": { "type": "number" }, "deliveryDate": { "type": "string" } } } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": { "type": "boolean" },
+                    "errorType": { "type": "string" },
+                    "codeERP": { "type": "string" },
+                    "purchaseOrderNumber": { "type": "string" },
+                    "branch": { "type": "string" },
+                    "createdDateERP": { "type": "string" },
+                    "message": { "type": "string" },
+                    "items": { "type": "array", "items": { "type": "object", "properties": { "nimbiItemId": { "type": "integer" }, "lineERP": { "type": "string" } } } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/nimbi/v1/purchaseorders/changes": {
+      "get": {
+        "tags": ["Pedido de Compras"],
+        "summary": "Listar alteracoes e cancelamentos do Protheus",
+        "parameters": [
+          { "name": "branch", "in": "query", "schema": { "type": "string" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } },
+          { "name": "offset", "in": "query", "schema": { "type": "integer" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "metadata": { "type": "object", "properties": { "totalRows": { "type": "integer" }, "offset": { "type": "integer" }, "limit": { "type": "integer" } } },
+                    "changes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "control": { "type": "object", "properties": { "operation": { "type": "string" }, "branch": { "type": "string" }, "purchaseOrderNumber": { "type": "string" }, "codeERP": { "type": "string" }, "nimbiPurchaseOrderId": { "type": "integer" } } },
+                          "purchaseOrder": { "type": "object", "properties": { "paymentTypeCode": { "type": "string" }, "incotermCode": { "type": "string" }, "costOfFreight": { "type": "number" } } },
+                          "items": { "type": "array", "items": { "type": "object", "properties": { "id": { "type": "integer" }, "lineERP": { "type": "string" }, "code": { "type": "string" }, "shortDescription": { "type": "string" }, "unitOfMeasureCode": { "type": "string" }, "categoryCode": { "type": "string" }, "itemClassificationCode": { "type": "string" }, "quantity": { "type": "number" }, "unitPrice": { "type": "number" }, "deliveryDeadline": { "type": "integer" } } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/nimbi/v1/purchaseorders/changes/status": {
+      "put": {
+        "tags": ["Pedido de Compras"],
+        "summary": "Retornar resultado do envio da alteracao",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "codeERP": { "type": "string" },
+                  "operation": { "type": "string" },
+                  "status": { "type": "string" },
+                  "message": { "type": "string" },
+                  "items": { "type": "array", "items": { "type": "object", "properties": { "lineERP": { "type": "string" }, "nimbiItemId": { "type": "integer" } } } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": { "application/json": { "schema": { "type": "object", "properties": { "success": { "type": "boolean" }, "message": { "type": "string" } } } } }
+          }
+        }
+      }
+    }
+  }
+}
