@@ -1,0 +1,166 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Nimbi CatalogItemV2 (recorte para a integracao BM Varejo)",
+    "version": "1.0.0",
+    "description": "Recorte do swagger oficial CatalogItemV2 (Swagger 2.0 convertido para OpenAPI 3). Operacoes: consultar item, criar item (rascunho), atualizar item, ativar/inativar item. Credenciais ClientAPI_ID e ClientAPI_Key vem da conta do iPaaS e nao sao declaradas aqui."
+  },
+  "servers": [{ "url": "https://api01-qa.nimbi.net.br/API/rest/CatalogItemV2" }],
+  "paths": {
+    "/v1/buy": {
+      "get": {
+        "tags": ["Catalogo"],
+        "summary": "Consultar item por codigo",
+        "parameters": [
+          { "name": "CodeItem", "in": "header", "required": true, "schema": { "type": "string" }, "description": "Codigo do item no catalogo (B1_COD)" }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": { "type": "array", "items": { "type": "object", "properties": { "code": { "type": "string" }, "type": { "type": "string" }, "message": { "type": "string" }, "objectId": { "type": "string" } } } },
+                    "Item": {
+                      "type": "object",
+                      "properties": {
+                        "Id": { "type": "integer" },
+                        "Code": { "type": "string" },
+                        "Description": { "type": "string" },
+                        "LongDescription": { "type": "string" },
+                        "NatureOfOperationCode": { "type": "string" },
+                        "LastPriceBuy": { "type": "number" },
+                        "Type": { "type": "string" },
+                        "UnitOfMeasureCode": { "type": "string" },
+                        "NCM": { "type": "string" },
+                        "Status": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v2/buy": {
+      "post": {
+        "tags": ["Catalogo"],
+        "summary": "Criar item (nasce como rascunho)",
+        "parameters": [
+          { "name": "OwnerUserName", "in": "header", "required": true, "schema": { "type": "string" }, "description": "E-mail do usuario de integracao na Nimbi" }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Code": { "type": "string" },
+                  "Description": { "type": "string" },
+                  "LongDescription": { "type": "string" },
+                  "NatureOfOperationCode": { "type": "string" },
+                  "Type": { "type": "string" },
+                  "UnitOfMeasureCode": { "type": "string" },
+                  "CategoryCode": { "type": "string" },
+                  "NCM": { "type": "string" },
+                  "LastPriceBuy": { "type": "number" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itemId": { "type": "integer" },
+                    "errors": { "type": "array", "items": { "type": "object", "properties": { "code": { "type": "string" }, "type": { "type": "string" }, "message": { "type": "string" }, "objectId": { "type": "string" } } } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Catalogo"],
+        "summary": "Atualizar item",
+        "parameters": [
+          { "name": "OwnerUserName", "in": "header", "required": true, "schema": { "type": "string" } },
+          { "name": "ItemCode", "in": "header", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "Description": { "type": "string" },
+                  "LongDescription": { "type": "string" },
+                  "NatureOfOperationCode": { "type": "string" },
+                  "Type": { "type": "string" },
+                  "UnitOfMeasureCode": { "type": "string" },
+                  "CategoryCode": { "type": "string" },
+                  "NCM": { "type": "string" },
+                  "LastPriceBuy": { "type": "number" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "itemId": { "type": "integer" },
+                    "errors": { "type": "array", "items": { "type": "object", "properties": { "code": { "type": "string" }, "type": { "type": "string" }, "message": { "type": "string" }, "objectId": { "type": "string" } } } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/status": {
+      "put": {
+        "tags": ["Catalogo"],
+        "summary": "Ativar ou inativar item",
+        "parameters": [
+          { "name": "OwnerUserName", "in": "header", "required": true, "schema": { "type": "string" } },
+          { "name": "ItemCode", "in": "header", "required": true, "schema": { "type": "string" } },
+          { "name": "Operation", "in": "header", "required": true, "schema": { "type": "string", "description": "ACTIVATE ou INACTIVATE" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "errors": { "type": "array", "items": { "type": "object", "properties": { "code": { "type": "string" }, "type": { "type": "string" }, "message": { "type": "string" }, "objectId": { "type": "string" } } } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
